@@ -1,6 +1,10 @@
 ---
 name: med-data-guardian
+display_name: 医数小卫士
+display_name_en: Med Data Guardian
 description: "医数小卫士。当用户提供数据表（xlsx/csv/parquet）要求分析、算指标、出简单报告、核对数据或询问指标口径时使用。内置业务原理、口径规范、数据质量与解读红线；按用户实际表结构编写代码，不套用固定脚本；口径有歧义必须向用户确认；产出经门禁脚本校验 PASS 才算交付；每次确认的口径沉淀到用户指定的独立业务资产目录（独立于工具与会话，首次激活由用户指定路径、可随时重新指定）逐步养成。"
+description_zh: "医数小卫士：强规范、强代码、弱 AI 介入的医院运营数据分析 skill。内置口径规范、19 个 DRG 运营模型与 HQMS 2020 接口字段预设；先做数据体检与模块路由，按用户实际表结构现场编写分析代码，口径有歧义先确认，全流程门禁校验，业务资产独立于工具本地沉淀。"
+description_en: "Med Data Guardian: a rules-first, code-driven, constrained-AI skill for hospital operations data analysis. Built-in caliber standards, 19 DRG operations models and HQMS 2020 field presets; staged quality gates, explicit caliber confirmation, and tool-independent local asset storage."
 version: 0.4.1
 tags: [数据分析, 指标口径, 数据质量, 报告, 门禁]
 ---

@@ -1,0 +1,10 @@
+# 分析方案（阶段 S4）—— 先模块路由，再选 1–2 个模型；≤5 个关键指标、1–2 层维度
+question: ""              # 要回答的一个核心问题
+analysis_type: describe    # describe | comparison | trend | attribution | profile | other
+modules: []               # 必填：与 modules.yaml 的 selected 一致，如 [revenue]
+models_used: []           # 只能填所选模块内 models_available: true 的模型，如 [M-14]；不用写 []
+metrics: []               # 引用 caliber.yaml 的指标 id，如 [M1, M2]
+dimensions: []            # 引用的 field_map concept，如 ["院区", "科室"]
+comparisons: []           # 例: ["2026-09 vs 2026-08"]
+user_confirmed: false     # 用户确认方案后才可写代码
+limitations: []           # 数据质量/覆盖/口径限制、未做模型及缺字段，必须如实写

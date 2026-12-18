@@ -1,0 +1,30 @@
+# 口径规格卡（阶段 S3）—— 每个指标必须写清 分子/分母/范围/日期字段/分组/去重/状态/锚点
+# status: confirmed（用户本次确认）| local（沿用本地口径卡）| reference（沿用内置规范）
+#         任一 pending 禁止进入编码；不得用“默认”蒙混。
+# numerator/denominator: {table, column, agg?, expression?}，table 同 profile.json 的 id
+# scope.date_field: {table, column}；也可写 field_map 的 concept 名（但需能追溯到列）
+# anchors: file 为相对 skill 根目录的 references/... 或 "user"（需 confirmed_by_user: true）
+#          quote ≤ 50 字，必须是该文件里的原文片段（verify_anchor 子串校验）
+# params: 字典/白名单/码表类输入必须写清 lookup/sheet/key_col/value_col（防取错映射列）
+# deviation: 偏离内置规范时写 {approved_by_user: true, reason: "..."}
+analysis: ""
+metrics: []
+# 例：
+# metrics:
+#   - id: M1
+#     name: 出院人次
+#     definition: "统计期间出院人数（按病案号去重）"
+#     numerator: {table: "9月明细.xlsx::Sheet1", column: "病案号", agg: "nunique"}
+#     denominator: null
+#     scope: {date_field: {table: "9月明细.xlsx::Sheet1", column: "出院日期"},
+#             start: "2026-09-01", end: "2026-09-30", filters: []}
+#     grouping: ["院区", "科室"]
+#     dedup: {key: ["病案号"], rule: "distinct"}
+#     unit: "人"
+#     status: confirmed
+#     anchors:
+#       - file: "references/domain/指标口径原则.md"
+#         clause: "§二"
+#         quote: "率与占比都必须写清分母范围"
+#     params: []
+#     deviation: null

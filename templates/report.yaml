@@ -1,0 +1,15 @@
+# 报告草稿（阶段 S6）—— 数字只能写 {{ref:key}}，由 render_report.py 从 outputs/refs.json 注入
+# 占位符格式：{{ref:key}} 或 {{ref:key|格式}}（如 {{ref:delta|0.0}}）
+# 报告结构：结论先行 → 关键指标 → 因子拆解（如有）→ 数据质量与限制 → 下一步建议
+title: ""
+sections:
+  - heading: "结论"
+    paragraphs:
+      - "…… {{ref:key}} ……"
+    bullets: []
+  - heading: "关键指标"
+    paragraphs: []
+    bullets: []
+  - heading: "数据质量与限制"
+    paragraphs: []
+    bullets: []

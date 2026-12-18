@@ -1,0 +1,14 @@
+# 字段语义绑定（阶段 S2）
+# table 必须等于 profile.json 里 tables[].id；column 必须是该表真实列名。
+# confidence: high | medium | low（low 禁止使用；medium 必须 confirmed_by_user: true）
+dataset: ""
+fields:
+  - concept: "出院日期"
+    table: "9月明细.xlsx::Sheet1"
+    column: "出院日期"
+    role: time            # time | key | dimension | measure | flag | link
+    evidence: "取值 2026-09-01~09-30；日期解析率 100%；非空 99.8%"
+    confidence: high
+    confirmed_by_user: false
+    mapped: false         # true = 该列已是映射/归一后的值（下游禁止再用映射前的原始值匹配）
+    note: ""

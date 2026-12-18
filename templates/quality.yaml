@@ -1,0 +1,11 @@
+# 数据质量体检（阶段 S1）
+# 事实来自 profile.json / profile_columns.py 输出，不靠印象。
+# 有 blocking 项时：不得出数，除非在 user_ack.blocking 逐条记录用户原话。
+dataset: ""
+blocking: []          # 例: "表 X 日期列不可解析" / "筛选前已 0 行"
+warnings: []          # 例: "仅覆盖 1 个月" / "含合计行候选 [12]" / "科室缺失 8%"
+info: []              # 列名不规范、类型可转、小样本 n<30 等
+user_ack:
+  blocking: []        # 每条: {issue: "<与 blocking 中文字匹配>", user_response: "<用户原话>"}
+  cleaning: []        # 每条: {step: "...", rows_before: 0, rows_after: 0, rule: "..."}
+conclusion: ""        # 可进入下一步 / 哪些分析受限

@@ -1,0 +1,198 @@
+version: "1.0"
+
+# 能力识别：regex 只作用于 profile.json 的列名（不读数据内容、不猜口径）
+capabilities:
+  money:
+    desc: 金额/费用/收入类度量列
+    patterns: ["总费用", "医疗总费用", "总金额", "金额", "费用", "收入", "收费", "支付", "基金", "自付", "cost", "amount", "fee", "revenue", "expense", "price"]
+  time:
+    desc: 日期/时间/月份列
+    patterns: ["日期", "时间", "月份", "年月", "期间", "date", "time", "month", "period"]
+  dimension:
+    desc: 科室/院区/医生/项目/分类等分组维度
+    patterns: ["科室", "科别", "病区", "院区", "医生", "医师", "主诊", "诊疗组", "项目", "类别", "分类", "类型", "名称", "诊断", "手术", "病种", "dept", "department", "campus", "doctor", "item", "category", "group", "name"]
+  patient_key:
+    desc: 患者/病案/就诊主体标识
+    patterns: ["病案号", "住院号", "就诊号", "患者", "病人", "身份证", "流水号", "住院次数", "case_?no", "case_?id", "patient"]
+  drg_group:
+    desc: DRG/病组/细分组/ADRG 分组信息
+    patterns: ["drg", "病组", "细分组", "adrg"]
+  weight:
+    desc: DRG 权重/RW/点数
+    patterns: ["权重", "(^|[^a-z])rw([^a-z]|$)", "relative.?weight", "点数"]
+  case_type:
+    desc: 病例类型/病例范围/分组状态
+    patterns: ["病例类型", "病例范围", "病例分类", "病例类别", "结算类型", "分组状态", "case.?type", "case.?range"]
+  payment_standard:
+    desc: 支付标准/付费标准/病组均费/费率
+    patterns: ["支付标准", "付费标准", "病组均费", "支付额", "支付金额", "费率", "单价标准", "payment.?standard", "reimbursement"]
+  length_of_stay:
+    desc: 住院日/住院天数
+    patterns: ["住院日", "住院天数", "住院时长", "实际住院", "length.?of.?stay", "(^|[^a-z])los([^a-z]|$)", "stay"]
+  bed:
+    desc: 床位/开放床位/床日/床位使用率/周转次数
+    patterns: ["床位", "开放床", "实际开放", "床日", "床位使用", "周转次数", "bed"]
+  diagnosis:
+    desc: 主要诊断/诊断编码
+    patterns: ["诊断", "主诊", "icd", "diagnos", "diag"]
+  surgery:
+    desc: 手术/操作/术式
+    patterns: ["手术", "操作", "术式", "surgery", "operation", "procedure"]
+  item_detail:
+    desc: 项目级明细/收费项目/收费类别/医嘱
+    patterns: ["项目", "收费项目", "医嘱", "药品", "耗材", "收费类别", "费用类别", "明细", "item", "charge"]
+  cost_structure:
+    desc: 费用分类明细（药品费/耗材费/检查费/检验费等）
+    patterns: ["药品费", "耗材费", "检查费", "检验费", "治疗费", "手术费", "护理费", "床位费", "材料费", "西药", "中成药", "费用类别", "费用分类"]
+  item_frequency:
+    desc: 项目使用频度/次数
+    patterns: ["频度", "使用次数", "使用频次", "频次", "frequency"]
+  drug_intensity:
+    desc: 用药强度/DDD/抗菌药使用
+    patterns: ["用药强度", "抗菌药", "ddd", "用药频度", "用药占比", "drug.?intensity"]
+  workload:
+    desc: 工作量（门诊/急诊/出院人次、手术量、占床等）
+    patterns: ["工作量", "门诊人次", "急诊人次", "出院人次", "手术量", "手术例数", "住院人次", "占床", "workload"]
+  outcome_flag:
+    desc: 结局/质量标记（死亡、并发症、感染、再入院、离院方式等）
+    patterns: ["死亡", "并发症", "感染", "再入院", "再住院", "离院方式", "抢救", "非计划", "转诊", "转院", "低风险", "mortality", "death", "complication", "infection", "readmission", "outcome"]
+  external_region:
+    desc: 外部区域/人口/市场份额/参保地/就医地
+    patterns: ["人口", "常住", "市场份额", "市场规模", "县域", "参保地", "就医地", "区域", "population", "market", "share", "region", "county"]
+
+# 19 个运营分析模型：requires 为数据能力（全部满足才 available）
+models:
+  M-01:
+    name: 病组「权重-结余」四象限
+    requires: [weight, payment_standard, money]
+    recommended: [case_type]
+    note: 先按病例类型分层；低例数(<30)不上图
+  M-02:
+    name: 「时间-费用消耗指数」双指数矩阵
+    requires: [money, payment_standard, length_of_stay]
+    recommended: []
+    note: 无病组平均住院日基准只能用院内 K 值并标注
+  M-03:
+    name: 科室「床位使用率-时间消耗指数」四象限
+    requires: [bed, length_of_stay]
+    recommended: []
+    note: 目标往中间靠；检查病种是否偏轻
+  M-04:
+    name: 科室「CMI-用药强度」四象限
+    requires: [weight, drug_intensity]
+    recommended: []
+    note: 不得用药品费占比冒充用药强度
+  M-05:
+    name: 科室「床位使用率-周转次数」Pabon Lasso
+    requires: [bed, length_of_stay]
+    recommended: []
+    note: 高周转需关注质量；使用率上限按评审版本
+  M-06:
+    name: 县域「就医归属-权重区间」2×2
+    requires: [drg_group, weight, external_region]
+    recommended: []
+    note: 缺参保地/就医地归属字段不做
+  M-07:
+    name: 学科「人口规模-市场份额」投入矩阵
+    requires: [external_region]
+    recommended: []
+    note: 外部参数标来源与年份
+  M-08:
+    name: 项目「收入贡献-管理敏感度」核算优先序
+    requires: [money, item_detail]
+    recommended: []
+    note: 管理敏感度为专家判断需标注
+  M-09:
+    name: 「工作量饱和度-成本管控成熟度」绩效诊断
+    requires: [workload, cost_structure]
+    recommended: []
+    note: 成熟度/饱和度代理指标须用户确认
+  M-10:
+    name: 病例类型六分法与占比结余结构
+    requires: [drg_group, case_type, money, payment_standard]
+    recommended: []
+    note: 极高/极低占比与正常组占比分母不同，不可相加
+  M-11:
+    name: 权重分段结余结构
+    requires: [drg_group, weight, money, payment_standard]
+    recommended: []
+    note: 必须同时给结余率或费用消耗指数，防基数效应
+  M-12:
+    name: 病组集中度（帕累托/CR10）
+    requires: [money]
+    recommended: [drg_group]
+    note: 集中度只定重点清单，不证明因果
+  M-13:
+    name: 病种项目频度分层
+    requires: [drg_group, item_detail]
+    recommended: [item_frequency]
+    note: 需病组内病例-项目使用明细
+  M-14:
+    name: 费用结构差异拆解
+    requires: [money, cost_structure]
+    recommended: []
+    note: 区分临床路径差异（费用高不等于耗材高）
+  M-15:
+    name: 四级穿透
+    requires: [money, dimension]
+    recommended: []
+    note: 穿到医生层不得个人排名/惩罚
+  M-16:
+    name: 「钱、效、错」/「钱、人、效、错」框架
+    requires: []
+    recommended: []
+    note: 报告框架，不替代具体分析
+  M-17:
+    name: 结果指标 → 过程指标拆解链
+    requires: []
+    recommended: []
+    note: 必须配影子/对冲指标
+  M-18:
+    name: 标杆病例分析（病组内标杆对照）
+    requires: [drg_group, money, payment_standard, cost_structure]
+    recommended: []
+    note: 80%-105%/P40-P60 等为院内经验阈值须确认
+  M-19:
+    name: 组内主要诊断差异分析
+    requires: [drg_group, diagnosis, money]
+    recommended: [surgery]
+    note: 4位DRG组内权重是常量；p值+效应量并报
+
+# 模块：requires_any 为多个备选能力组合（任一组合全部满足即 eligible）
+modules:
+  - id: overview
+    name: 基础描述
+    doc: references/analysis_modules/overview.md
+    keywords: [概览, 总览, 描述, 汇总, 盘点, 数据质量, 数据体检, 分布, 占比, 人次, 例数, 数量, 构成]
+    requires_any: [[]]
+    models: []
+  - id: revenue
+    name: 营收分析
+    doc: references/analysis_modules/revenue.md
+    keywords: [收入, 营收, 费用, 收费, 项目, 次均, 价格, 结构, 金额, 成本, 收入结构]
+    requires_any: [[money, dimension], [money, time]]
+    models: [M-08, M-12, M-14, M-15, M-16, M-17]
+  - id: drg
+    name: DRG运营分析
+    doc: references/analysis_modules/drg.md
+    keywords: [DRG, 病组, CMI, 权重, 结余, 分组, 病例类型, 病种, 入组, 标杆, ADRG, 高倍率, 低倍率, 组内差异]
+    requires_any: [[drg_group]]
+    models: [M-01, M-02, M-04, M-10, M-11, M-12, M-13, M-14, M-15, M-18, M-19, M-16, M-17]
+  - id: efficiency
+    name: 效率分析
+    doc: references/analysis_modules/efficiency.md
+    keywords: [效率, 床位, 周转, 住院日, 平均住院日, 消耗指数, 床位使用率, 床位周转, 产能, 压床, 滞留]
+    requires_any: [[bed], [length_of_stay], [drg_group, weight]]
+    models: [M-02, M-03, M-04, M-05, M-09, M-15, M-17]
+  - id: quality
+    name: 质量与安全分析
+    doc: references/analysis_modules/quality.md
+    keywords: [质量, 安全, 死亡, 死亡率, 并发症, 感染, 再入院, 抢救, 非计划, 低风险, 不良事件]
+    requires_any: [[outcome_flag]]
+    models: []
+  - id: allocation
+    name: 配置与绩效分析
+    doc: references/analysis_modules/allocation.md
+    keywords: [市场, 份额, 学科, 人口, 绩效, 核算, 四级穿透, 配置, 投入, 工作量, 县域, 医共体, 留县率]
+    requires_any: [[external_region], [item_detail], [workload]]
+    models: [M-06, M-07, M-08, M-09, M-15, M-16, M-17]

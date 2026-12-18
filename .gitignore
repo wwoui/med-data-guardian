@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.caliber/
+*.zip
+.DS_Store
